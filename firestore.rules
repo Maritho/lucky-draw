@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Allow public read for Draw Screen presentation, write reserved for logged-in Admin
+    match /participants/{participantId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    match /prizes/{prizeId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}

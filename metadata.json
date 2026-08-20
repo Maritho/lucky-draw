@@ -1,0 +1,6 @@
+{
+  "name": "Lucky Draw",
+  "description": "A modern, interactive raffle and lucky draw application with participant management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

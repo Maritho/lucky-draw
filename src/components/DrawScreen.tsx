@@ -128,7 +128,7 @@ export function DrawScreen() {
           </h1>
         </div>
 
-        {isAdminAuthed ? (
+        {/* {isAdminAuthed ? (
           <Link to="/admin" className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-100 border border-slate-200 shadow-sm rounded-full transition-colors text-sm font-medium text-slate-700">
             <Settings className="w-4 h-4" />
             Dashboard
@@ -138,7 +138,7 @@ export function DrawScreen() {
             <Settings className="w-4 h-4" />
             Admin Login
           </Link>
-        )}
+        )} */}
       </header>
 
       {/* Main Content */}
@@ -216,11 +216,11 @@ export function DrawScreen() {
                   START DRAW
                 </button>
 
-                {!isAdminAuthed && (
+                {/* {!isAdminAuthed && (
                   <p className="text-xs text-red-500 text-center mt-2">
                     Admin login required to draw.
                   </p>
-                )}
+                )} */}
               </div>
             </div>
           </div>

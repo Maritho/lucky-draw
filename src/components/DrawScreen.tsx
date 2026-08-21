@@ -124,7 +124,7 @@ export function DrawScreen() {
             <Sparkles className="w-5 h-5 text-white" />
           </div>
           <h1 className="text-2xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-900 to-indigo-600">
-            Grand Raffle
+            Lucky Draw
           </h1>
         </div>
 

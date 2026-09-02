@@ -8,14 +8,10 @@ interface WheelDrawProps {
   onSpinComplete: (winnerId: string) => void;
 }
 
-const COLORS = [
-  '#ef4444', // Merah (Red)
-  '#f97316', // Jingga (Orange)
-  '#eab308', // Kuning (Yellow)
-  '#22c55e', // Hijau (Green)
-  '#3b82f6', // Biru (Blue)
-  '#6366f1', // Nila (Indigo)
-  '#a855f7', // Ungu (Violet)
+const sliceColors = [
+  '#6366f1', '#ec4899', '#8b5cf6', '#14b8a6', 
+  '#f59e0b', '#3b82f6', '#10b981', '#f43f5e',
+  '#a855f7', '#06b6d4', '#eab308', '#06b6d4'
 ];
 
 export function WheelDraw({ candidates, isSpinning, winningId, onSpinComplete }: WheelDrawProps) {
@@ -36,60 +32,109 @@ export function WheelDraw({ candidates, isSpinning, winningId, onSpinComplete }:
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const size = canvas.width;
-    const center = size / 2;
-    const radius = size / 2 - 10;
-    
+    // Use device pixel ratio for sharper rendering
+    const dpr = window.devicePixelRatio || 1;
+    // The CSS width/height
+    const size = parseInt(canvas.style.width, 10);
+    if (!size || size <= 10) return;
+
+    // Setup canvas resolution
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+
+    ctx.resetTransform();
+    ctx.scale(dpr, dpr);
+
+    const centerX = size / 2;
+    const centerY = size / 2;
+    const outerRadius = Math.max(1, size / 2 - 6);
+    const innerRadius = Math.min(40, outerRadius * 0.25);
+
     ctx.clearRect(0, 0, size, size);
 
     if (candidates.length === 0) {
+      // Empty state
+      ctx.save();
       ctx.beginPath();
-      ctx.arc(center, center, radius, 0, 2 * Math.PI);
-      ctx.fillStyle = '#f3f4f6';
+      ctx.arc(centerX, centerY, outerRadius, 0, 2 * Math.PI);
+      ctx.fillStyle = '#f8fafc';
       ctx.fill();
-      ctx.strokeStyle = '#e5e7eb';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 4;
       ctx.stroke();
-      ctx.fillStyle = '#9ca3af';
-      ctx.font = '20px sans-serif';
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 16px "Plus Jakarta Sans", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('No Candidates', center, center);
+      ctx.fillText('No Candidates', centerX, centerY - 20);
+      ctx.restore();
       return;
     }
 
-    const arc = (2 * Math.PI) / candidates.length;
+    const numSlices = candidates.length;
+    const sliceAngle = (2 * Math.PI) / numSlices;
 
-    candidates.forEach((candidate, i) => {
-      const angle = rotation + i * arc;
-      
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.rotate(rotation);
+
+    for (let i = 0; i < numSlices; i++) {
+      const startAngle = i * sliceAngle;
+      const endAngle = startAngle + sliceAngle;
+      const color = sliceColors[i % sliceColors.length];
+
       ctx.beginPath();
-      ctx.arc(center, center, radius, angle, angle + arc, false);
-      ctx.lineTo(center, center);
-      ctx.fillStyle = COLORS[i % COLORS.length];
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, outerRadius, startAngle, endAngle);
+      ctx.closePath();
+
+      ctx.fillStyle = color;
       ctx.fill();
 
-      // Draw text
-      ctx.save();
-      ctx.translate(center, center);
-      ctx.rotate(angle + arc / 2);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 16px sans-serif';
-      // Truncate text if needed
-      const text = candidate.name.length > 15 ? candidate.name.substring(0, 15) + '...' : candidate.name;
-      ctx.fillText(text, radius - 20, 5);
-      ctx.restore();
-    });
+      // White borders for slices
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+      ctx.lineWidth = numSlices > 60 ? 0.5 : 1.2;
+      ctx.stroke();
 
-    // Draw center dot
+      // Draw Text
+      ctx.save();
+      ctx.rotate(startAngle + sliceAngle / 2);
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+
+      // Adaptive Font Sizing
+      let baseFontSize = 13;
+      if (numSlices > 80) baseFontSize = Math.max(7, Math.min(10, size / 55));
+      else if (numSlices > 50) baseFontSize = Math.max(8.5, Math.min(11, size / 48));
+      else if (numSlices > 25) baseFontSize = Math.max(10, Math.min(12.5, size / 40));
+      else baseFontSize = Math.max(11, Math.min(14, size / 35));
+
+      ctx.font = `bold ${baseFontSize}px "Plus Jakarta Sans", sans-serif`;
+
+      let text = candidates[i].name;
+      const maxTextWidth = outerRadius - innerRadius - (size > 500 ? 18 : 12);
+      
+      if (ctx.measureText(text).width > maxTextWidth) {
+        while (text.length > 2 && ctx.measureText(text + '..').width > maxTextWidth) {
+          text = text.slice(0, -1);
+        }
+        text += '..';
+      }
+
+      ctx.fillText(text, outerRadius - (size > 500 ? 16 : 10), 0);
+      ctx.restore();
+    }
+
+    // Outer Ring
     ctx.beginPath();
-    ctx.arc(center, center, 20, 0, 2 * Math.PI);
-    ctx.fillStyle = '#ffffff';
-    ctx.fill();
-    ctx.strokeStyle = '#e5e7eb';
-    ctx.lineWidth = 4;
+    ctx.arc(0, 0, outerRadius, 0, 2 * Math.PI);
+    ctx.strokeStyle = '#4f46e5';
+    ctx.lineWidth = size > 500 ? 6 : 4;
     ctx.stroke();
+
+    ctx.restore();
   };
 
   useEffect(() => {
@@ -98,7 +143,7 @@ export function WheelDraw({ candidates, isSpinning, winningId, onSpinComplete }:
 
   useEffect(() => {
     if (isSpinning && candidates.length > 0) {
-      const duration = 10000; // 10 seconds
+      const duration = 10000;
       const startTime = performance.now();
       const initialRotation = rotationRef.current;
       
@@ -111,16 +156,9 @@ export function WheelDraw({ candidates, isSpinning, winningId, onSpinComplete }:
       }
 
       const arc = (2 * Math.PI) / candidates.length;
-      
-      // We want the arrow to land on targetIndex.
-      // Arrow is at -PI/2 relative to the canvas.
-      // The slice angle for targetIndex starts at targetIndex * arc and ends at (targetIndex + 1) * arc.
-      // Let's pick a random angle within this slice (avoid edges).
       const sliceRandomOffset = (Math.random() * 0.8 + 0.1) * arc;
       
-      // We want: (rotation + targetIndex * arc + sliceRandomOffset) % 2PI = 1.5 PI (which is -PI/2)
-      // So target final rotation (modulo 2PI) = 1.5 PI - (targetIndex * arc + sliceRandomOffset)
-      let targetRotationMod = (1.5 * Math.PI - (targetIndex * arc + sliceRandomOffset)) % (2 * Math.PI);
+      let targetRotationMod = (2 * Math.PI - (targetIndex * arc + sliceRandomOffset)) % (2 * Math.PI);
       if (targetRotationMod < 0) targetRotationMod += 2 * Math.PI;
 
       const currentRotationMod = initialRotation % (2 * Math.PI);
@@ -128,7 +166,6 @@ export function WheelDraw({ candidates, isSpinning, winningId, onSpinComplete }:
       let rotationDiff = targetRotationMod - currentRotationMod;
       if (rotationDiff < 0) rotationDiff += 2 * Math.PI;
       
-      // Add extra spins (between 10 and 20)
       const extraSpins = Math.floor(10 + Math.random() * 10);
       const totalRotation = rotationDiff + extraSpins * 2 * Math.PI;
       
@@ -138,24 +175,21 @@ export function WheelDraw({ candidates, isSpinning, winningId, onSpinComplete }:
         const elapsed = time - startTime;
         const progress = Math.min(elapsed / duration, 1);
         
-        // Ease out cubic
         const easeProgress = 1 - Math.pow(1 - progress, 3);
         
         rotationRef.current = initialRotation + totalRotation * easeProgress;
         drawWheel(rotationRef.current);
 
-        // Sound logic
         if (rotationRef.current - lastTickAngle > arc) {
           playTickSound();
-          lastTickAngle += arc; // or = rotationRef.current
+          lastTickAngle += arc;
         }
 
         if (progress < 1) {
           animationRef.current = requestAnimationFrame(animate);
         } else {
-          // Finished
           const normalizedRotation = rotationRef.current % (2 * Math.PI);
-          let arrowAngle = (1.5 * Math.PI - normalizedRotation) % (2 * Math.PI);
+          let arrowAngle = (2 * Math.PI - normalizedRotation) % (2 * Math.PI);
           if (arrowAngle < 0) arrowAngle += 2 * Math.PI;
           
           const winningIndex = Math.floor(arrowAngle / arc);
@@ -173,19 +207,43 @@ export function WheelDraw({ candidates, isSpinning, winningId, onSpinComplete }:
     };
   }, [isSpinning, candidates, winningId]);
 
-  const canvasSize = Math.min(550, windowWidth - 40, typeof window !== 'undefined' ? window.innerHeight - 250 : 550);
+  // Maximize based on available screen bounds minus margins and sidebar
+  // This helps ensure it fills the viewport effectively
+  const sidebarWidth = typeof window !== 'undefined' && window.innerWidth >= 1024 ? 320 : 320; // Currently w-80 is always 320
+  const availableWidth = windowWidth - sidebarWidth - 60; // 60 for padding
+  const canvasSize = Math.max(220, Math.min(
+    availableWidth,
+    typeof window !== 'undefined' ? window.innerHeight - 32 : 1200,
+    1600 // max bounding limit
+  ));
 
   return (
-    <div className="relative flex justify-center items-center">
-      {/* Pointer */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-2 z-10 w-0 h-0 border-l-[15px] border-r-[15px] border-t-[30px] border-l-transparent border-r-transparent border-t-indigo-600 drop-shadow-md" />
-      <canvas
-        ref={canvasRef}
-        width={canvasSize}
-        height={canvasSize}
-        className="rounded-full shadow-2xl bg-white border-4 border-white"
-      />
+    <div className="relative w-full h-full flex flex-col items-center justify-center min-h-[420px]">
+      
+      {/* Background Decorative Glows */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-[150%] -translate-y-1/2 w-80 h-80 bg-indigo-400/15 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="absolute top-1/2 left-1/2 translate-x-[50%] -translate-y-1/2 w-80 h-80 bg-pink-400/15 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div 
+        className="relative flex items-center justify-center drop-shadow-[0_20px_30px_rgba(99,102,241,0.2)] my-auto"
+        style={{ width: `${canvasSize}px`, height: `${canvasSize}px` }}
+      >
+        
+        {/* Pointer Arrow (Right Center) */}
+        <div className="absolute top-1/2 -right-3 sm:-right-5 z-20 -translate-y-1/2 drop-shadow-[0_4px_6px_rgba(0,0,0,0.15)] flex flex-row items-center">
+          <div 
+            className="w-8 h-6 sm:w-10 sm:h-8 bg-gradient-to-l from-amber-300 to-amber-500"
+            style={{ clipPath: 'polygon(100% 0, 100% 100%, 0 50%)' }}
+          ></div>
+        </div>
+
+        {/* Canvas */}
+        <canvas
+          ref={canvasRef}
+          style={{ width: `${canvasSize}px`, height: `${canvasSize}px` }}
+          className="rounded-full transition-transform duration-100"
+        />
+      </div>
     </div>
   );
 }
-

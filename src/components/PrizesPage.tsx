@@ -7,7 +7,7 @@ export function PrizesPage() {
   const { prizes, addPrize, deletePrize, updatePrize, resetDraw } = useAppContext();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  
+
   const [formData, setFormData] = useState({ name: '', targetCategory: 'Any' });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -67,7 +67,7 @@ export function PrizesPage() {
                 </button>
               </div>
             </div>
-            
+
             <div className="mt-auto pt-4 border-t border-neutral-100">
               {p.isDrawn ? (
                 <div>
@@ -85,7 +85,7 @@ export function PrizesPage() {
                       </p>
                     )}
                   </div>
-                  <button 
+                  <button
                     onClick={() => resetDraw(p.id)}
                     className="mt-3 flex items-center justify-center gap-2 w-full text-sm font-medium text-neutral-500 hover:text-neutral-800 transition-colors py-1.5 bg-neutral-50 hover:bg-neutral-100 rounded-lg"
                   >
@@ -140,6 +140,16 @@ export function PrizesPage() {
                   <option value="Regular">Regular</option>
                   <option value="Senior">Senior</option>
                   <option value="VIP">VIP</option>
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="C">C</option>
+                  <option value="D">D</option>
+                  <option value="E">E</option>
+                  <option value="F">F</option>
+                  <option value="G">G</option>
+                  <option value="H">H</option>
+                  <option value="I">I</option>
+                  <option value="J">J</option>
                 </select>
                 <p className="text-xs text-neutral-500 mt-1">Use "Any" to allow all categories to participate.</p>
               </div>

@@ -8,12 +8,12 @@ export function ParticipantsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  
+
   const [formData, setFormData] = useState({ name: '', category: 'Regular' });
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const filteredParticipants = participants.filter(p => 
-    p.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+  const filteredParticipants = participants.filter(p =>
+    p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     p.category.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -28,7 +28,7 @@ export function ParticipantsPage() {
       const wsname = wb.SheetNames[0];
       const ws = wb.Sheets[wsname];
       const data = xlsx.utils.sheet_to_json<any>(ws);
-      
+
       const imported = data.map(row => ({
         name: row.name || row.Name || 'Unknown',
         category: row.category || row.Category || 'Regular'
@@ -199,6 +199,17 @@ export function ParticipantsPage() {
                   <option value="Regular">Regular</option>
                   <option value="Senior">Senior</option>
                   <option value="VIP">VIP</option>
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="C">C</option>
+                  <option value="D">D</option>
+                  <option value="E">E</option>
+                  <option value="F">F</option>
+                  <option value="G">G</option>
+                  <option value="H">H</option>
+                  <option value="I">I</option>
+                  <option value="J">J</option>
+
                 </select>
               </div>
               <div className="pt-4 flex gap-3 justify-end">
